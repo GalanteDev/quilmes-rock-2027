@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quilmes Rock 2027 · Audiencias</title>
+<meta name="claude:search" content="Tabla de audiencias del line up de un festival de rock: oyentes mensuales en Spotify y seguidores en Instagram de cada artista, agrupados por día. Se filtra por día, estado y nombre, se ordena por audiencia y se copia en formato WhatsApp. Las filas dudosas o incompletas se corrigen a mano y la corrección queda guardada para todos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, precise data table; the numbers do the talking.
+   IDEA: a well-kept spreadsheet view, like a good product's table screen.
+   PICTURE: the table itself, with thin audience bars beside each number.
+   COLOUR and TYPE: night mode only, near-black ground, soft greys, platform colours only on the bars; Inter.
+   LAYOUT: compact header with counts, one toolbar, one table; rows stack under 640px. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--bg:#0b0b0d;--ink:#ececef;--mut:#8b8b93;
+--line:#222226;--soft:#17171a;--hov:#121215;
+--sp:#1ed760;--ig:#ff4f8b;--track:#242428;
+--dudB:#3a2e0c;--dudT:#fcd34d;--revB:#122544;--revT:#93c5fd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:40px max(4vw,16px) 64px}
+h1{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+.sub{color:var(--mut);margin:0;max-width:70ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{color:var(--mut);font-size:12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:8px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 11px;border-radius:6px;font-size:13px;font-weight:500;color:var(--mut)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px #2c2c31;background:#232327}
+input,select{font:16px Inter,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:36px}
+.bar input,.bar select{font-size:14px}
+#q{flex:1 1 180px}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border-radius:8px;font-weight:500;font-size:13px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:12px 0 4px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--mut);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th.n{text-align:right}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:var(--hov)}
+tr.grp td{padding:22px 12px 8px;font-weight:600;font-size:13px;border-bottom:1px solid var(--line);background:transparent}
+tr.grp small{color:var(--mut);font-weight:400;margin-left:6px}
+.nm{font-weight:500}
+.nt{font-size:12px;color:var(--mut);margin-top:1px}
+.num{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.num .v{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:4.5ch;text-align:right;font-weight:500}
+.num .v.none{color:var(--mut);font-weight:400}
+.track{width:72px;height:4px;border-radius:2px;background:var(--track);overflow:hidden;flex:none}
+.track i{display:block;height:100%;border-radius:2px}
+.sp .track i{background:var(--sp)}.ig .track i{background:var(--ig)}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:500;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.t-dud{background:var(--dudB);color:var(--dudT)}
+.t-fal{background:var(--soft);color:var(--mut)}
+.t-rev{background:var(--revB);color:var(--revT)}
+.ed{all:unset;cursor:pointer;font-size:13px;color:var(--mut);padding:6px 8px;border-radius:6px}
+.ed:hover{color:var(--ink);background:var(--soft)}
+.c-act{text-align:right;width:1%}
+.empty{padding:40px 12px;color:var(--mut)}
+.st{font-size:12px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:480px;width:100%;padding:22px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.dlg h2{font-size:18px;font-weight:600;margin:0 0 2px}
+.dlg label{display:block;font-size:13px;font-weight:500;margin:14px 0 5px}
+.dlg input{width:100%}
+.dlg .hint{font-size:12px;color:var(--mut);margin-top:12px}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.dlg .acts .sp1{margin-right:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13px;font-weight:500;display:none;z-index:30}
+@media(max-width:640px){
+  thead{display:none}
+  tbody tr.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  tbody tr.r td{border:0;padding:0}
+  tr.r .c-day{display:none}
+  tr.r .c-sp,tr.r .c-ig{grid-column:1/-1}
+  tr.r .c-sp .num,tr.r .c-ig .num{justify-content:space-between}
+  tr.r .c-sp .num::before{content:"Spotify";color:var(--mut);font-size:12px;margin-right:auto}
+  tr.r .c-ig .num::before{content:"Instagram";color:var(--mut);font-size:12px;margin-right:auto}
+  tr.r .track{width:90px}
+  tr.r .c-tags{grid-column:1/-1}
+  tr.r .c-act{grid-row:1;grid-column:2}
+  tr.grp{display:block}tr.grp td{display:block}
+  .grid2{grid-template-columns:1fr}
+  .stat{min-width:0;flex:1 1 40%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quilmes Rock 2027 · Audiencias del line up</h1>
+  <p class="sub">Oyentes mensuales en Spotify y seguidores en Instagram, relevados el 8/12/2026. Los datos dudosos o faltantes se pueden corregir desde cada fila.</p>
+  <div class="stats" id="kpis"></div>
+  <div class="bar" role="toolbar" aria-label="Filtros">
+    <div class="seg" id="fDay"></div>
+    <div class="seg" id="fSt"></div>
+    <input id="q" type="search" placeholder="Buscar artista" aria-label="Buscar artista">
+    <select id="sort" aria-label="Ordenar">
+      <option value="grid">Orden de la grilla</option>
+      <option value="sp">Más oyentes en Spotify</option>
+      <option value="ig">Más seguidores en Instagram</option>
+      <option value="name">Nombre (A-Z)</option>
+    </select>
+    <button class="btn" id="copy">Copiar para WhatsApp</button>
+  </div>
+  <div class="legend"><span><i style="background:var(--sp)"></i>Spotify · oyentes mensuales</span><span><i style="background:var(--ig)"></i>Instagram · seguidores</span><span>Barras en escala logarítmica</span><span id="dbst">Conectando correcciones…</span></div>
+  <table>
+    <thead><tr><th>Artista</th><th class="c-day">Día</th><th class="n">Spotify</th><th class="n">Instagram</th><th>Estado</th><th></th></tr></thead>
+    <tbody id="list"><tr><td colspan="6" class="empty">Cargando datos… (si este texto no desaparece, el script no se está ejecutando)</td></tr></tbody>
+  </table>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dT">
+  <form class="dlg" id="form">
+    <h2 id="dT"></h2>
+    <div class="nt" id="dN"></div>
+    <div class="grid2">
+      <div><label for="eSp">Oyentes en Spotify</label><input id="eSp" inputmode="decimal" placeholder="1.234.567 o 1,2M"></div>
+      <div><label for="eIg">Seguidores en Instagram</label><input id="eIg" inputmode="decimal" placeholder="52.300 o 52K"></div>
+    </div>
+    <label for="eSpU">Link de Spotify</label><input id="eSpU" type="url" placeholder="https://open.spotify.com/artist/…">
+    <label for="eIgU">Usuario de Instagram</label><input id="eIgU" placeholder="@usuario">
+    <label for="eNote">Nota</label><input id="eNote" placeholder="Ej.: no tiene Spotify">
+    <label for="eWho">Tu nombre</label><input id="eWho" placeholder="Quién corrige">
+    <div class="hint">Dejá un número vacío si el artista no tiene cuenta. Al guardar, la fila queda como revisada.</div>
+    <div class="acts">
+      <button type="button" class="btn ghost sp1" id="eDel">Volver al original</button>
+      <button type="button" class="btn ghost" id="eCancel">Cancelar</button>
+      <button type="submit" class="btn">Guardar</button>
+    </div>
+    <div class="st" id="eMsg" style="margin-top:10px"></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+<script>window.addEventListener('error',e=>{const el=document.getElementById('dbst');if(el)el.textContent='Error: '+(e.message||e);});
+{
+const RAW=`V|Divididos|824000|1665105||
+V|Cordera de la Cabeza|223000|569554||Spotify: perfil de Gustavo Cordera
+V|Ratones Paranoicos|103000|933549||
+V|Catupecu Machu|98000|1275204||
+V|2 Minutos|260000|371732||
+V|Cruzando el Charco|333000|977167||
+V|Kapanga|251000|738175||
+V|La Mississippi|51000|67172||
+V|Turf|274000|2440409||
+V|Ale Kurz|74000|26507||
+V|Brooks|||||
+V|Carca|50000|4855||
+V|Cigalpa|505|51||
+V|Denisse Romano|208535|6187||
+V|Ella es tan cargosa|32000|491791||
+V|Gori Mambo Gratis|||||
+V|Jóvenes Pordioseros|97000|608130||
+V|La Chancha Muda|58000|42005||
+V|La Franela|50000|712812||
+V|La Grecia|59000|112174||
+V|Los Bronson|3500|249|s|En Spotify hay dos perfiles: 249 y 138 oyentes
+V|Los Brujos|18000|25096||
+V|Los Magos|1800|1971|i|
+V|Los Mentidores|8900|2975||
+V|Los Pulpas|408|16|i|
+V|Malditos Perros Secuaces|3600|124||
+V|Mancha de Rolando|35000|1193470||
+V|Mugre|34000|29831||
+V|Onoff|3300||i|
+V|Renzo Leali|20000|2081||
+V|Reybruja|14000|32762||
+V|Ryan|16000|17203||
+V|Sobrecarga||8839||
+V|Super Ratones|16000|22785||
+V|Un Brujo Lee Chi|9200|88||
+V|Viva Elástico|15000|30230||
+V|Wayra Iglesias|108000|7312||
+V|Winona Riders|69000|27170||
+S|Babasónicos|603000|5117954||
+S|Jet|56000|6372809||Spotify: la banda australiana
+S|Las Pelotas|290000|1889671||
+S|Él Mató a un Policía Motorizado|312000|1081322||
+S|Camionero|68000|72971||
+S|Fricción||85864||
+S|Marilina Bertoldi|293000|151110||
+S|Mi Amigo Invencible|62000|132253||
+S|Virus|133000|2081943||
+S|El Último Rockero|||||
+S|Alex Anwandter|145000|204404||
+S|Andy Chango|290000|7870||
+S|Babeblade|8200|2395||
+S|BB Asul|49000|108049||
+S|Benito Cerati|296000|35491||
+S|Chechi de Marcos|26000|49498||
+S|Duna|3400|15033|s|En Spotify hay otro "duna" con 44K
+S|Hana||4764|s|
+S|Homenaje Spinetta x Malosetti|112000|19435||Spotify: perfil de Javier Malosetti
+S|Homogénica|8900|11598||
+S|Indios|86000|881391||
+S|Isla Mujeres|19000|22986||
+S|Joystick|26000|25976||
+S|Kill Flora|8200|2952||
+S|Leo García|85000|124000||
+S|Lisa María|328000|17046||
+S|Little Boogie|77000|976334|i|
+S|Manu Torres|4900|60308|i|
+S|Manza Martuca||1734|s|Spotify: solo encontré "Martuca"
+S|Metrópoli||4941||
+S|Mike Amigorena|382000|3852||
+S|Miss Lupe|26000|93578||
+S|No Me Toques|12000|5209||
+S|Pizza|6300|15929||
+S|Ramita Puzzo|70000|20865||
+S|Rey Mapache|1100|6113||
+S|Sueter7|4500|7276||
+S|Sunlid|10000|18994||
+S|Tobny Houston|1400|154||
+S|Uma|4000|176|s|
+S|Vico Villamil||122||
+S|Volador G|584|2017||
+D|LFC|356000|6369675||
+D|Fito Páez|1529801|3996663||
+D|Jorge Drexler|895000|2357187||
+D|Los Auténticos Decadentes|654000|9926727||
+D|Los Caligaris|708000|4121513||
+D|Alejandro Lerner|217000|1036013||
+D|Ángela Torres|3960000|2093376||
+D|Bandalos Chinos|351000|1715066||
+D|Dante Spinetta|440000|205678||
+D|Kevin Johansen|292000|726389||
+D|La Delio Valdez|602000|2238046||
+D|Los Cafres|454000|3005661||
+D|Los Tipitos|96000|1441727||
+D|Barbi Recanati|98000|56195||
+D|Bombones Surtidos|3800|323||
+D|Carmen Sánchez Viamonte|23000|34500||
+D|Catalina Bayá|6900|12429||
+D|Celeste Carballo|7700|55153|i|
+D|Dum Chica|31000|15244||
+D|Este verano no fui a la playa|4100|344||
+D|Florian|52000|32794||
+D|Gianluz & Wen|773|344||Spotify: perfil de "Gianluz"
+D|Fonso y las Paritarias|16000|29428||Spotify: perfil de "Fonso"
+D|Jacinta Fischer|2500|30|i|
+D|Juan Ingaramo|211000|371477||
+D|Juana la Loca|18000|56036||
+D|Koino Yokan|345000|530457||
+D|La Portuaria|28000|360267||
+D|Lobel|9000|250764||
+D|Mano||13014|s|
+D|María Ezquiaga|4600|1371||
+D|Massacre|107000|109468||
+D|Neuropibes|||||
+D|Paula Maffia|58000|8236||
+D|Paula Prieto|30000|980418||
+D|Piazzolla Electrónico x Nico Sorin||3975||Spotify: perfil de Nico Sorin
+D|Pilar Gough|7400|6970||
+D|Potra|11000|124129||
+D|Simón Bosio|13000|134||
+D|Tomi Lago|16000|15326||
+D|Tríada|206000|150738||
+D|Walter Domínguez|3400|60||
+D|Yasar|1700|451|i|`;
+const DAYS={V:'Viernes 16',S:'Sábado 17',D:'Domingo 18'},SHORT={V:'Vie',S:'Sáb',D:'Dom'};
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const BASE=RAW.split('\n').map((l,i)=>{const [d,n,ig,sp,f,note]=l.split('|');return{i,d,n,id:slug(n),ig:ig?+ig:null,sp:sp?+sp:null,iq:f.includes('i'),sq:f.includes('s'),note:note||''}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>{if(v==null)return'';if(v>=1e6)return(v/1e6).toFixed(2).replace(/\.?0+$/,'').replace('.',',')+'M';if(v>=1e4)return Math.round(v/1e3)+'K';if(v>=1e3)return(v/1e3).toFixed(1).replace(/\.0$/,'').replace('.',',')+'K';return String(v)};
+const parse=s=>{s=String(s).trim().toLowerCase().replace(/\s/g,'');if(!s)return null;const m=s.match(/^([\d.,]+)([km])?$/);if(!m)return NaN;if(m[2]){const n=parseFloat(m[1].replace(/\./g,'').replace(',','.'));return Math.round(n*(m[2]=='k'?1e3:1e6))}return parseInt(m[1].replace(/[.,]/g,''),10)};
+let fixes={},db=null,st={day:'all',status:'all',q:'',sort:'grid'};
+try{const s=JSON.parse(localStorage.getItem('qr27')||'{}');Object.assign(st,s.st||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('qr27',JSON.stringify({st}))}catch(e){}};
+const rows=()=>BASE.map(b=>{const f=fixes[b.id];const r={...b,fix:f||null};
+  r.sS=r.sp==null?'fal':r.sq?'dud':'ok';r.iS=r.ig==null?'fal':r.iq?'dud':'ok';
+  if(f){if('sp'in f){r.sp=f.sp;r.sS=f.sp==null?'none':'rev'}if('ig'in f){r.ig=f.ig;r.iS=f.ig==null?'none':'rev'}if(f.note)r.note=f.note}
+  r.todo=['fal','dud'].includes(r.sS)||['fal','dud'].includes(r.iS);return r});
+const MAX=Math.log10(1e7);
+const w=v=>v?Math.max(3,Math.min(100,Math.log10(v)/MAX*100)):0;
+const num=(cls,v,s)=>`<div class="num ${cls}"><span class="v${v==null?' none':''}">${v==null?(s=='none'?'sin cuenta':'—'):esc(fmt(v))}</span><span class="track"><i style="width:${w(v)}%"></i></span></div>`;
+const tags=x=>{const t=[];const add=(s,p)=>{if(s=='dud')t.push(`<span class="tag t-dud">${p} dudoso</span>`);else if(s=='fal')t.push(`<span class="tag t-fal">Falta ${p}</span>`)};add(x.sS,'Spotify');add(x.iS,'Instagram');if(x.fix)t.push(`<span class="tag t-rev">Revisado${x.fix.who?' por '+esc(x.fix.who):''}</span>`);return `<div class="tags">${t.join('')}</div>`};
+function filtered(){const q=slug(st.q);let r=rows().filter(x=>(st.day=='all'||x.d==st.day)&&(!q||x.id.includes(q)));
+  if(st.status=='todo')r=r.filter(x=>x.todo);else if(st.status=='dud')r=r.filter(x=>x.sS=='dud'||x.iS=='dud');else if(st.status=='fal')r=r.filter(x=>x.sS=='fal'||x.iS=='fal');else if(st.status=='rev')r=r.filter(x=>x.fix);
+  const by={sp:(a,b)=>(b.sp??-1)-(a.sp??-1),ig:(a,b)=>(b.ig??-1)-(a.ig??-1),name:(a,b)=>a.n.localeCompare(b.n,'es'),grid:(a,b)=>a.i-b.i}[st.sort];
+  return r.sort(by)}
+const seg=(el,items,key)=>{el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${st[key]==v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;save();render()}};
+function render(){
+  const all=rows();
+  const k=[[all.length,'Artistas'],[all.filter(x=>!x.todo).length,'Confirmados'],[all.filter(x=>x.sS=='dud'||x.iS=='dud').length,'Con dato dudoso'],[all.filter(x=>x.sS=='fal'||x.iS=='fal').length,'Con dato faltante'],[all.filter(x=>x.fix).length,'Revisados a mano']];
+  document.getElementById('kpis').innerHTML=k.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  seg(document.getElementById('fDay'),[['all','Todos'],['V','Viernes'],['S','Sábado'],['D','Domingo']],'day');
+  seg(document.getElementById('fSt'),[['all','Todos'],['todo','Para revisar'],['dud','Dudosos'],['fal','Faltan'],['rev','Revisados']],'status');
+  document.getElementById('sort').value=st.sort;
+  const r=filtered();const el=document.getElementById('list');
+  if(!r.length){el.innerHTML='<tr><td colspan="6" class="empty">No hay artistas con estos filtros.</td></tr>';return}
+  const grouped=st.sort=='grid';
+  const groups=grouped?['V','S','D'].map(d=>[d,r.filter(x=>x.d==d)]).filter(g=>g[1].length):[[null,r]];
+  el.innerHTML=groups.map(([d,list])=>(d?`<tr class="grp"><td colspan="6">${DAYS[d]}<small>${list.length} artistas</small></td></tr>`:'')+list.map(x=>`<tr class="r"><td><div class="nm">${esc(x.n)}</div>${x.note?`<div class="nt">${esc(x.note)}</div>`:''}</td><td class="c-day">${SHORT[x.d]}</td><td class="c-sp">${num('sp',x.sp,x.sS)}</td><td class="c-ig">${num('ig',x.ig,x.iS)}</td><td class="c-tags">${tags(x)}</td><td class="c-act"><button class="ed" data-id="${esc(x.id)}" aria-label="Corregir ${esc(x.n)}">Corregir</button></td></tr>`).join('')).join('');
+}
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('.ed');if(b)openEd(b.dataset.id)});
+document.getElementById('q').value=st.q;
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+document.getElementById('sort').addEventListener('change',e=>{st.sort=e.target.value;save();render()});
+const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)};
+document.getElementById('copy').addEventListener('click',async()=>{
+  const r=filtered();const line=(x,v,s)=>`${x.n} – ${v==null?(s=='none'?'sin cuenta':'falta agregar'):fmt(v)+(s=='dud'?' (?)':'')}`;
+  const block=(title,key,sk)=>{let out=`🎸 *QUILMES ROCK 2027 – ${title}*\n`;for(const d of ['V','S','D']){const l=r.filter(x=>x.d==d);if(!l.length)continue;out+=`\n*${DAYS[d].toUpperCase()}*\n`+l.map(x=>line(x,x[key],x[sk])).join('\n')+'\n'}return out};
+  const txt=block('Oyentes mensuales en Spotify','sp','sS')+'\n'+block('Seguidores en Instagram','ig','iS');
+  try{await navigator.clipboard.writeText(txt);toast('Copiado: '+r.length+' artistas')}catch(e){toast('No se pudo copiar')}
+});
+let cur=null;const $=id=>document.getElementById(id);
+function openEd(id){const x=rows().find(r=>r.id==id);if(!x)return;cur=x;const f=x.fix||{};
+  $('dT').textContent=x.n;$('dN').textContent=DAYS[x.d]+(x.note?' · '+x.note:'');
+  $('eSp').value=x.sp==null?'':x.sp.toLocaleString('es-AR');$('eIg').value=x.ig==null?'':x.ig.toLocaleString('es-AR');
+  $('eSpU').value=f.spUrl||'';$('eIgU').value=f.igUser||'';$('eNote').value=f.note||'';
+  try{$('eWho').value=f.who||localStorage.getItem('qr27who')||''}catch(e){$('eWho').value=f.who||''}
+  $('eDel').style.display=x.fix?'':'none';
+  $('eMsg').textContent=db?'':'Sin conexión a la base: no se puede guardar desde esta vista.';
+  $('ov').classList.add('on');$('eSp').focus()}
+const close=()=>{$('ov').classList.remove('on');cur=null};
+$('eCancel').onclick=close;$('ov').addEventListener('click',e=>{if(e.target.id=='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&cur)close()});
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!cur)return;
+  const sp=parse($('eSp').value),ig=parse($('eIg').value);
+  if(Number.isNaN(sp)||Number.isNaN(ig)){$('eMsg').textContent='Revisá los números: usá dígitos, o K / M (ej. 52K, 1,2M).';return}
+  const u=$('eSpU').value.trim();if(u&&!/^https:\/\//.test(u)){$('eMsg').textContent='El link tiene que empezar con https://';return}
+  if(!db){$('eMsg').textContent='Sin conexión a la base: no se puede guardar.';return}
+  const who=$('eWho').value.trim();try{localStorage.setItem('qr27who',who)}catch(e){}
+  const doc={sp,ig,spUrl:u,igUser:$('eIgU').value.trim(),note:$('eNote').value.trim(),who,at:Date.now()};
+  $('eMsg').textContent='Guardando…';
+  try{await db.doc('fixes/'+cur.id).set(doc);fixes[cur.id]=doc;render();close();toast('Guardado')}catch(err){$('eMsg').textContent='No se pudo guardar. Puede que tu acceso sea solo de lectura.'}
+});
+$('eDel').addEventListener('click',async()=>{if(!cur||!db)return;$('eMsg').textContent='Restaurando…';
+  try{await db.doc('fixes/'+cur.id).delete();delete fixes[cur.id];render();close();toast('Volvió al dato original')}catch(err){$('eMsg').textContent='No se pudo restaurar.'}});
+render();
+const dbst=$('dbst');const timer=setTimeout(()=>{if(!db)dbst.textContent='Correcciones no disponibles en esta vista (solo lectura)'},10000);
+(async()=>{try{const d=await window.claude?.use?.('db');if(!d){clearTimeout(timer);dbst.textContent='Correcciones no disponibles en esta vista (solo lectura)';return}
+  db=d;d.collection('fixes').onSnapshot(snap=>{clearTimeout(timer);const m={};for(const s of snap.docs)m[s.id]=s.data();fixes=m;dbst.textContent='Correcciones compartidas: conectado';render()},err=>{clearTimeout(timer);dbst.textContent='No se pudieron leer las correcciones'})}catch(e){clearTimeout(timer);dbst.textContent='Correcciones no disponibles en esta vista (solo lectura)'}})();
+}
+</script>
+</body>
+</html>
